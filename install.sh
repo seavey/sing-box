@@ -1,7 +1,7 @@
 #!/bin/bash
 
-author=233boy
-# github=https://github.com/233boy/sing-box
+author=seavey
+# github=https://github.com/seavey/sing-box
 
 # bash fonts colors
 red='\e[31m'
