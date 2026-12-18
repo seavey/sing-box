@@ -13,17 +13,14 @@ jobs:
         uses: actions/checkout@v3
         with:
           fetch-depth: 0
+      # 打包前先去推广: 重写作者为 seavey, 并把补丁版本号 +1 避免与上游 tag 冲突
+      - name: debrand
+        run: AUTHOR=seavey BUMP_VER=1 NO_BACKUP=1 bash debrand.sh .
       - name: get ver
         run: |
           echo "$(cat *.sh | grep is_sh_ver=)" >> $GITHUB_ENV
-          echo "old=$(git tag | tail -n1)" >> $GITHUB_ENV
-      # - name: test
-      #   if: env.is_sh_ver == env.old 
-      #   run: |
-      #     echo not found new version.
-      #     exit 1
       - name: tar
-        run: tar zcvf code.tar.gz ./*
+        run: tar zcvf code.tar.gz --exclude=debrand.sh ./*
       - name: release
         uses: softprops/action-gh-release@v1
         with:
