@@ -1,6 +1,59 @@
 # 介绍
 
+> 本项目基于 [233boy/sing-box](https://github.com/233boy/sing-box) 修改：打包时自动移除原脚本的推广信息、关注链接与节点备注前缀，按 GPLv3 分发。
+
 最好用的 sing-box 一键安装脚本 & 管理脚本
+
+# 安装
+
+```bash
+bash <(wget -qO- https://github.com/seavey/sing-box/releases/latest/download/install.sh)
+```
+
+安装入口是 Release 资产，`releases/latest` 永远指向最新包。
+不要使用 jsDelivr 的 `@main` 地址，CDN 缓存会拿到旧文件。
+
+# 升级
+
+```bash
+sing-box update sh
+```
+
+从原版（`author=233boy`）迁移过来的机器，先执行一次：
+
+```bash
+sed -i 's|^author=233boy$|author=seavey|' /etc/sing-box/sh/src/init.sh
+sing-box update sh
+```
+
+# 同步上游
+
+```bash
+git remote add upstream https://github.com/233boy/sing-box.git   # 只需一次
+git fetch upstream
+git merge upstream/main
+git push
+```
+
+仓库内容保持上游原样，去推广由 `.github/workflows/release.yml` 在打包前调用 `debrand.sh` 完成，因此合并上游不会冲突。
+
+# 去推广范围
+
+| 位置 | 处理 |
+| --- | --- |
+| `src/core.sh` `footer_msg()` | 删除 `END` 分隔线与关注/文档/推广链接 |
+| `src/core.sh` 分享链接 | `#233boy-tcp-1.2.3.4` → `#tcp-1.2.3.4` |
+| `src/core.sh` 主菜单 | 去掉 `by 233boy` 与群组链接 |
+| `src/core.sh` | 两处 `grep -i "^233boy.com$"` 校验改为 `"^$"`（保留 if 结构） |
+| `src/help.sh` | 移除网站/频道/群组/Twitter |
+| `src/caddy.sh` | 移除 Caddyfile 与 `*.conf.add` 里的链接 |
+| 作者与仓库地址 | `author=233boy` → `author=seavey` |
+
+自定义备注前缀：
+
+```bash
+REMARK_PREFIX=hk bash debrand.sh    # 变回 hk-tcp-1.2.3.4
+```
 
 # 特点
 
@@ -43,14 +96,14 @@
 
 # 文档
 
-安装及使用：https://233boy.com/sing-box/sing-box-script/
+安装及使用：https://github.com/seavey/sing-box
 
 # 帮助
 
 使用：`sing-box help`
 
 ```
-sing-box script v1.0 by 233boy
+sing-box script v1.20.1
 Usage: sing-box [options]... [args]...
 
 基本:
@@ -110,6 +163,4 @@ Usage: sing-box [options]... [args]...
    h, help                                         显示此帮助界面
 
 谨慎使用 del, ddel, 此选项会直接删除配置; 无需确认
-反馈问题) https://github.com/233boy/sing-box/issues
-文档(doc) https://233boy.com/sing-box/sing-box-script/
 ```
